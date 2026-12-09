@@ -1,6 +1,6 @@
 {
-  "name": "Facturas",
-  "short_name": "Facturas",
+  "name": "Panadería Bello Horizonte la 82A",
+  "short_name": "Panadería 82A",
   "description": "Toma la foto de una factura y guárdala en el inventario",
   "lang": "es",
   "start_url": "./",
