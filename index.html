@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Facturas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f6f4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Facturas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  html,body{margin:0;height:100%;background:#f6f6f4;font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b1b1b}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f6f6f4}
+  #msg{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:#f6f6f4}
+  #msg img{width:96px;height:96px;border-radius:22px}
+  button{border:0;border-radius:12px;padding:14px 22px;font-size:17px;font-weight:600;background:#1f6f4a;color:#fff}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="msg">
+  <img src="icon-192.png" alt="">
+  <div id="txt">Abriendo Facturas…</div>
+  <button id="retry" hidden>Volver a intentar</button>
+</div>
+<iframe id="app" title="Facturas" allow="camera" hidden></iframe>
+
+<script>
+  // Dirección de la aplicación web de Google Apps Script (termina en /exec)
+  var APP_URL = 'PEGA_AQUI_LA_URL_EXEC';
+
+  var frame = document.getElementById('app'), msg = document.getElementById('msg'),
+      txt = document.getElementById('txt'), retry = document.getElementById('retry'), timer;
+
+  function fail(t){ txt.textContent = t; retry.hidden = false; msg.hidden = false; frame.hidden = true; }
+  function open(){
+    retry.hidden = true; txt.textContent = 'Abriendo Facturas…'; msg.hidden = false;
+    if(!navigator.onLine){ fail('No hay internet. Conéctate y vuelve a intentar.'); return; }
+    clearTimeout(timer);
+    timer = setTimeout(function(){ fail('Está tardando mucho. Revisa tu internet y vuelve a intentar.'); }, 25000);
+    frame.src = APP_URL + (APP_URL.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now();
+  }
+  frame.addEventListener('load', function(){ clearTimeout(timer); msg.hidden = true; frame.hidden = false; });
+  retry.onclick = open;
+  window.addEventListener('online', function(){ if(frame.hidden) open(); });
+  try { if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js'); } catch(e){}
+  open();
+</script>
+</body>
+</html>
